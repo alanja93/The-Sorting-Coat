@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Sorting Coat</title>
+<meta name="theme-color" content="#141d38">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sorting Coat">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Figtree:wght@400;600;800&family=IM+Fell+English:ital@1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm family helper, read in ten seconds at the front door.
+   IDEA: a sorting ceremony at the front door — each person gets a verdict and their layers, in order.
+   PICTURE: each person's outfit drawn as garment tiles in their real colours (or your own photos).
+   COLOUR and TYPE: starry night sky tinted by the weather, candle gold, parchment cards; Cinzel + IM Fell + Figtree.
+   LAYOUT: sky + big feels-like and hourly strip, then three peg columns, then wardrobe and settings. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3ecdf,#110e0b);--card:light-dark(#fffaf0,#1d1914);--ink:light-dark(#241a12,#efe6d4);--mute:light-dark(#6d5c4b,#ab9c88);
+--line:light-dark(#e4d8c3,#2f2820);--acc:light-dark(#8e1f24,#e8b84a);--tile:light-dark(#f1e7d4,#29231c);--gold:#e8b84a;
+--sky1:#141d38;--sky2:#2b3f6b;--skyink:#f6ecd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-sky=rain]{--sky1:#191e25;--sky2:#3a4553}
+body[data-sky=sun]{--sky1:#2a1d0c;--sky2:#7a561a}
+body[data-sky=mild]{--sky1:#132a22;--sky2:#2c5242}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.sky{color:var(--skyink);background:radial-gradient(1.5px 1.5px at 12% 22%,#fff9 50%,transparent),radial-gradient(1px 1px at 33% 9%,#fff8 50%,transparent),radial-gradient(1.5px 1.5px at 58% 17%,#fffa 50%,transparent),radial-gradient(1px 1px at 81% 7%,#fff8 50%,transparent),radial-gradient(1px 1px at 91% 31%,#fff7 50%,transparent),radial-gradient(1px 1px at 46% 38%,#fff6 50%,transparent),radial-gradient(120% 90% at 85% -10%,#e8b84a33,transparent 60%),linear-gradient(170deg,var(--sky1),var(--sky2));padding:calc(env(safe-area-inset-top) + 18px) max(5vw,16px) 22px}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.brand{font:800 clamp(20px,4vw,26px)/1.1 Cinzel,serif;color:var(--gold);letter-spacing:.02em}.brand span{display:block;font:600 14px Figtree,sans-serif;color:var(--skyink);opacity:.75;letter-spacing:0}
+.seg{display:inline-flex;background:#ffffff1f;border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:999px;padding:0 14px;min-height:38px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#241a12;box-shadow:0 1px 3px #0003}
+.set .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid #f6ecd640;background:none;border-radius:999px;padding:0 14px;min-height:40px;font-size:15px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--gold);color:#241a12;border-color:var(--gold)}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:end;margin-top:18px}
+.big{font-size:clamp(64px,14vw,120px);font-weight:800;color:var(--gold);text-shadow:0 0 28px #e8b84a55;line-height:.9;letter-spacing:-.03em}
+.big small{display:block;font-size:15px;font-weight:600;letter-spacing:0;margin-bottom:6px;color:var(--skyink);opacity:.75;text-shadow:none}
+h1{font-family:Cinzel,serif;font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.sum{margin:0;max-width:62ch;opacity:.85}
+.hours{display:flex;gap:6px;overflow-x:auto;margin-top:18px;padding-bottom:4px;scroll-snap-type:x proximity}
+.hr{flex:none;scroll-snap-align:start;width:70px;background:#ffffff14;border:1px solid #ffffff1f;border-radius:14px;padding:8px 6px;text-align:center;font-size:13px;display:grid;gap:2px;justify-items:center}
+.hr b{font-size:18px}.hr svg{width:30px;height:30px}
+.bar{width:100%;height:5px;border-radius:3px;background:#ffffff26;overflow:hidden}
+.bar i{display:block;height:100%;background:#7fb6ff}
+.band{padding:22px max(5vw,16px) 30px}
+.pegs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.peg{background:var(--card);border-radius:20px;padding:18px;border:1px solid var(--line);box-shadow:0 1px 0 #fff8 inset,0 6px 20px -12px #3a2a1066}
+.peg header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.peg h2{margin:0;font:800 24px Cinzel,serif}
+.hat{font:italic 19px/1.35 "IM Fell English",Georgia,serif;margin:2px 0 10px;color:var(--ink)}.hat b{font-style:normal;font-family:Cinzel,serif;color:var(--acc);font-size:16px}
+.cnt{font-weight:800;font-size:15px;color:var(--acc);white-space:nowrap}
+.cnt b{font-size:34px;line-height:1}
+.peg .eff{color:var(--mute);font-size:14px;margin:0 0 12px}
+.lbl{font-size:13px;font-weight:600;color:var(--mute);margin:14px 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.tile{margin:0;background:var(--tile);border-radius:14px;padding:8px;display:grid;gap:4px;align-content:start;position:relative}
+.tile .pic{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;overflow:hidden;background:var(--card)}
+.tile .pic svg{width:86%;height:86%}.tile .pic img{width:100%;height:100%;object-fit:cover}
+.tile .n{position:absolute;top:12px;left:12px;background:var(--ink);color:var(--bg);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800}
+.nm{font-weight:600;font-size:14px;line-height:1.25}.why,.alt{font-size:13px;color:var(--mute);line-height:1.3}
+.notes{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.notes li{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:10px;padding:8px 10px;font-size:14px}
+h3{font-family:Cinzel,serif;font-size:22px;margin:0 0 4px}.hint{color:var(--mute);margin:0 0 14px;font-size:15px}
+details{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 18px;margin-top:16px}
+summary{cursor:pointer;font:800 18px Cinzel,serif;min-height:52px;display:flex;align-items:center}
+.wr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.wr .tile button{border:0;border-radius:8px;background:var(--card);min-height:36px;font-size:13px;font-weight:600}
+.wr .row{display:flex;gap:6px}.wr .row button{flex:1}
+.set{display:grid;gap:14px;padding-bottom:18px}
+.set .line{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.set .seg{background:var(--tile)}
+.btn{border:1px solid var(--line);background:var(--tile);border-radius:12px;min-height:44px;padding:0 16px;font-weight:600}
+.msg{padding:14px 16px;border-radius:14px;background:var(--card);color:var(--ink);margin-top:14px}
+.foot b{display:block;font:italic 20px "IM Fell English",Georgia,serif;color:var(--acc);margin-bottom:4px}
+.foot{color:var(--mute);font-size:13px;padding:0 max(5vw,16px) calc(env(safe-area-inset-bottom) + 24px)}
+.foot a{color:inherit}
+:focus-visible{outline:3px solid #2f7fd1;outline-offset:2px}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.peg{animation:up .4s ease both}.peg:nth-child(2){animation-delay:.06s}.peg:nth-child(3){animation-delay:.12s}@keyframes up{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body data-sky="cold">
+<div class="sky"><div class="wrap">
+  <div class="top">
+    <div class="brand">The Sorting Coat<span id="place">Near Chelsea &amp; Westminster Hospital</span></div>
+    <div class="seg" id="days" role="group" aria-label="Day"></div>
+  </div>
+  <div class="chips" id="wins" role="group" aria-label="When you're out"></div>
+  <div class="hero">
+    <div class="big" id="big"><small>Feels like</small>–</div>
+    <div><h1 id="head">Consulting the stars…</h1><p class="sum" id="sum"></p></div>
+  </div>
+  <div class="hours" id="hours"></div>
+  <div id="err"></div>
+</div></div>
+
+<main class="band"><div class="wrap">
+  <div class="pegs" id="pegs"></div>
+
+  <details id="wardrobe">
+    <summary>The Wardrobe of Requirement</summary>
+    <p class="hint">Every item, drawn in its colour. Snap a photo of the real thing so it's obvious which one to grab — photos stay on this phone.</p>
+    <div id="wr"></div>
+  </details>
+
+  <details>
+    <summary>Charms &amp; settings</summary>
+    <div class="set">
+      <div class="line"><span>Location: <b id="locname">Near Chelsea &amp; Westminster Hospital</b></span>
+        <span><button class="btn" id="geo">Use where I am</button> <button class="btn" id="home">Home</button></span></div>
+      <div id="offs" class="set"></div>
+    </div>
+  </details>
+  <input type="file" id="file" accept="image/*" hidden>
+</div></main>
+<p class="foot"><b>Mischief managed.</b>Forecast from <a href="https://open-meteo.com/">Open-Meteo</a> (Met Office and others). Layers are picked for the coldest hour in the window you choose. <span id="upd"></span></p>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+          set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const HOME={name:'Near Chelsea & Westminster Hospital',lat:51.4842,lon:-0.1817};
+
+/* ---- People: offset is degrees added to "feels like" (negative = feels the cold more) ---- */
+const PEOPLE=[
+ {id:'dadda',name:'Dadda',off:0,headAt:7,handsAt:4},
+ {id:'mamma',name:'Mamma',off:-2,headAt:7,handsAt:4},
+ {id:'ann',name:'Ann',off:-2,headAt:9,handsAt:7,kid:1}];
+
+/* ---- Wardrobe. slot: base | mid | fleece | coat | head | neck | hands | socks | shoes
+        warm: 1 light → 4 very warm. wp = waterproof. hood. neck = also covers neck. closed = shoe with no openings ---- */
+const ITEMS=[
+ {id:'a-tee',who:'dadda',slot:'base',short:'T-shirt',name:'Everyday T-shirt (base)',d:['tee','#cfd6dd']},
+ {id:'a-sweat',who:'dadda',slot:'mid',warm:1,short:'Sweatshirt',name:'Normal sweatshirt',d:['sweat','#5f7466']},
+ {id:'a-fleece',who:'dadda',slot:'fleece',warm:2,wp:1,hood:1,short:'Grey fleece',name:'Uniqlo waterproof fleece hoodie, grey',d:['top','#8b9198',{hood:1,zip:1}]},
+ {id:'a-parka',who:'dadda',slot:'coat',warm:4,wp:1,hood:1,short:'Down parka',name:'Uniqlo waterproof down parka',d:['top','#343b42',{hood:1,zip:1,puffy:1,long:1}]},
+ {id:'a-hat',who:'dadda',slot:'head',warm:1,short:'Grey hat',name:'Head cover, grey (Primark)',d:['hat','#8b9198',{rib:1}]},
+ {id:'a-sock-c',who:'dadda',slot:'socks',warm:1,short:'Cotton socks',name:'Cotton socks',d:['sock','#eceff2']},
+ {id:'a-sock-w',who:'dadda',slot:'socks',warm:2,short:'Thin wool socks',name:'Thin wool socks',d:['sock','#8f8372']},
+ {id:'a-sock-t',who:'dadda',slot:'socks',warm:3,short:'Thermal socks',name:'Very thick thermal socks (Uniqlo)',d:['sock','#3f454d',{thick:1}]},
+
+ {id:'j-tee',who:'mamma',slot:'base',short:'T-shirt',name:'Everyday top (base)',d:['tee','#e3d3cf']},
+ {id:'j-sweat',who:'mamma',slot:'mid',warm:1,short:'Sweatshirt',name:'Normal sweatshirt',d:['sweat','#9c7f93']},
+ {id:'j-fleece-b',who:'mamma',slot:'fleece',warm:2,hood:1,short:'Brown fleece',name:'Uniqlo reversible fleece hoodie, brown',d:['top','#7a5536',{hood:1,zip:1}]},
+ {id:'j-fleece-n',who:'mamma',slot:'fleece',warm:2,short:'Navy fleece',name:'Fleece jacket, dark blue',d:['top','#22385f',{zip:1,collar:1}]},
+ {id:'j-coat',who:'mamma',slot:'coat',warm:4,short:'Long down coat',name:'Uniqlo long down coat, brown patterned',d:['top','#6a4a33',{zip:1,puffy:1,long:1,dots:1,collar:1}]},
+ {id:'j-hat-b',who:'mamma',slot:'head',warm:1,short:'Blue hat',name:'Head cover, blue',d:['hat','#3c6fb3']},
+ {id:'j-hat-w',who:'mamma',slot:'head',warm:2,short:'Thick wool hat',name:'Head cover, thick wool',d:['hat','#b8a587',{rib:1,pom:1}]},
+ {id:'j-scarf',who:'mamma',slot:'neck',warm:2,short:'Blue scarf',name:'Scarf, blue',d:['scarf','#3c6fb3']},
+ {id:'j-sock-c',who:'mamma',slot:'socks',warm:1,short:'Cotton socks',name:'Cotton socks',d:['sock','#f1e9e6']},
+ {id:'j-sock-w',who:'mamma',slot:'socks',warm:2,short:'Thin wool socks',name:'Thin wool socks',d:['sock','#a08c86']},
+ {id:'j-sock-t',who:'mamma',slot:'socks',warm:3,short:'Thermal socks',name:'Very thick thermal socks (Uniqlo)',d:['sock','#4b4247',{thick:1}]},
+
+ {id:'n-tee',who:'ann',slot:'base',short:'Vest / T-shirt',name:'Vest or T-shirt (base)',d:['tee','#f3d9e2']},
+ {id:'n-sweat',who:'ann',slot:'mid',warm:1,short:'A sweatshirt',name:'Any of her sweatshirts',d:['sweat','#f0a54a',{stripes:1}]},
+ {id:'n-fleece',who:'ann',slot:'fleece',warm:2,short:'Dino fleece',name:'H&M fleece jacket, blue dinosaur lining',d:['top','#3b7bd0',{zip:1,dino:1,collar:1}]},
+ {id:'n-puffy',who:'ann',slot:'coat',warm:3,hood:1,short:'Puffy dino jacket',name:'H&M puffy jacket, removable hood',d:['top','#2e62b0',{zip:1,puffy:1,hood:1,dino:1}]},
+ {id:'n-hat-c',who:'ann',slot:'head',warm:1,short:'Cotton hat',name:'Cotton hat',d:['hat','#f2b8c8']},
+ {id:'n-hat-f',who:'ann',slot:'head',warm:2,neck:1,short:'Fleece hat + neck',name:'Fleece hat with full neck cover',d:['snood','#e2637f']},
+ {id:'n-glove-c',who:'ann',slot:'hands',warm:1,short:'Cotton gloves',name:'Cotton gloves',d:['glove','#e9edf2']},
+ {id:'n-glove-f',who:'ann',slot:'hands',warm:2,short:'Fleece gloves',name:'Fleece gloves',d:['glove','#e2637f']},
+ {id:'n-sock-c',who:'ann',slot:'socks',warm:1,short:'Cotton socks',name:'Cotton socks',d:['sock','#fbe7ee']},
+ {id:'n-sock-w',who:'ann',slot:'socks',warm:2,short:'Wool socks',name:'Wool socks',d:['sock','#9fb4d6',{thick:1}]},
+ {id:'n-shoe-m',who:'ann',slot:'shoes',short:'Light trainers',name:'Nike lightweight trainers (with openings)',d:['shoe','#e9ecef',{mesh:1}]},
+ {id:'n-shoe-c',who:'ann',slot:'shoes',closed:1,short:'Court trainers',name:'Nike court-style trainers (no openings, thick)',d:['shoe','#f7f7f5',{thick:1}]}];
+
+const WINDOWS=[{id:'day',label:'Out all day',from:8,to:19},{id:'school',label:'School run',from:8,to:9},
+ {id:'am',label:'Morning',from:7,to:12},{id:'pm',label:'Afternoon',from:12,to:17},{id:'eve',label:'Evening',from:17,to:22}];
+
+/* ---- Drawings ---- */
+const shade=(hex,a)=>{const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(a<0?v*(1+a):v+(255-v)*a))));return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
+const svg=s=>`<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
+const DRAW={
+ top(c,o={}){const d=shade(c,-.28),l=shade(c,.25),b=o.long?97:84;let s='';
+  if(o.hood)s+=`<path d="M33 27Q50 0 67 27Z" fill="${d}"/>`;
+  const sl=o.tee?'M33 25L15 34L11 49L25 51L31 42':'M33 25L18 33L10 80L22 82L29 46';
+  s+=`<path d="${sl}Z" fill="${d}"/><path d="${sl}Z" fill="${d}" transform="translate(100 0) scale(-1 1)"/>`;
+  s+=`<path d="M32 24Q50 30 68 24L72 ${b}Q50 ${b+3} 28 ${b}Z" fill="${c}"/>`;
+  if(o.puffy)for(const y of [38,51,64,77].filter(y=>y<b-4))s+=`<path d="M29 ${y}Q50 ${y+4} 71 ${y}" stroke="${d}" stroke-width="1.5" fill="none"/><path d="M13 ${y+6}l13 2" stroke="${shade(d,-.2)}" stroke-width="1.2"/><path d="M87 ${y+6}l-13 2" stroke="${shade(d,-.2)}" stroke-width="1.2"/>`;
+  if(o.dots)for(let y=34;y<b-3;y+=9)for(let x=34+(y%2?4:0);x<68;x+=8)s+=`<circle cx="${x}" cy="${y}" r="1.4" fill="${l}" opacity=".7"/>`;
+  if(o.stripes)s+=`<rect x="29.5" y="44" width="41" height="6" fill="#fff" opacity=".7"/><rect x="29" y="56" width="42" height="6" fill="#3b7bd0" opacity=".8"/>`;
+  if(o.dino)s+=`<path d="M38 70q2-9 10-9q4-6 8-1q3 0 3 3l-3 1q0 6-4 7l1 5h-3l-1-4h-4l-1 4h-3l1-5q-3 0-5-1z" fill="${l}"/><path d="M44 61l2-3 2 3 2-3 2 3" fill="none" stroke="${l}" stroke-width="1.3"/>`;
+  if(o.zip)s+=`<line x1="50" y1="28" x2="50" y2="${b+1}" stroke="${shade(d,-.25)}" stroke-width="1.6"/>`;
+  if(o.pocket)s+=`<path d="M37 60H63L66 74H34Z" fill="${d}" opacity=".45"/>`;
+  if(o.rib)s+=`<path d="M28.6 ${b-6}H71.4L72 ${b}Q50 ${b+3} 28 ${b}Z" fill="${d}"/>`;
+  s+=o.hood?`<path d="M40 25Q50 35 60 25" stroke="${shade(d,-.2)}" stroke-width="3" fill="none"/>`
+     :o.collar?`<path d="M38 23L50 33L62 23L60 19L50 25L40 19Z" fill="${d}"/>`
+     :`<path d="M40 25Q50 33 60 25Z" fill="${l}"/>`;
+  return svg(s)},
+ tee(c){return DRAW.top(c,{tee:1})},
+ sweat(c,o={}){return DRAW.top(c,{rib:1,pocket:!o.stripes,stripes:o.stripes})},
+ hat(c,o={}){const d=shade(c,-.25),l=shade(c,.3);let s=`<path d="M24 68Q24 24 50 24Q76 24 76 68Z" fill="${c}"/>`;
+  if(o.pom)s+=`<circle cx="50" cy="20" r="9" fill="${l}"/>`;
+  s+=`<rect x="21" y="60" width="58" height="17" rx="5" fill="${d}"/>`;
+  if(o.rib)for(let x=27;x<76;x+=6)s+=`<line x1="${x}" y1="62" x2="${x}" y2="75" stroke="${shade(d,-.2)}" stroke-width="1.4"/>`;
+  return svg(s)},
+ snood(c){const d=shade(c,-.25);return svg(`<path d="M22 94V52Q22 16 50 16Q78 16 78 52V94Q50 100 22 94Z" fill="${c}"/><ellipse cx="50" cy="54" rx="16" ry="19" fill="var(--card)"/><path d="M22 80Q50 88 78 80" stroke="${d}" stroke-width="2" fill="none"/>`)},
+ scarf(c){const d=shade(c,-.25);let s=`<path d="M18 26Q50 44 82 26L82 38Q50 56 18 38Z" fill="${c}"/><path d="M54 42H65L69 86H57Z" fill="${c}"/><path d="M42 44H53L50 82H38Z" fill="${d}"/>`;
+  for(let x=58;x<69;x+=3)s+=`<line x1="${x}" y1="86" x2="${x}" y2="93" stroke="${c}" stroke-width="1.5"/>`;
+  for(let x=39;x<50;x+=3)s+=`<line x1="${x}" y1="82" x2="${x-.5}" y2="89" stroke="${d}" stroke-width="1.5"/>`;return svg(s)},
+ glove(c){const d=shade(c,-.3);const g=`<path d="M32 84V52Q32 46 35 46V31Q35 27 38 27T41 31V43L43 25Q43 21 46 21T49 25V43L51 27Q51 23 54 23T57 27V45L58 34Q58 31 61 31T64 35V62Q64 70 59 74V84Z" fill="${c}" stroke="${d}" stroke-width="1.2"/><path d="M32 60Q23 54 21 46Q20 42 24 42Q28 44 33 52Z" fill="${c}" stroke="${d}" stroke-width="1.2"/><rect x="31" y="78" width="29" height="10" rx="3" fill="${d}"/>`;
+  return svg(`<g transform="translate(14 4) scale(.92)" opacity=".75">${g}</g>${g}`)},
+ sock(c,o={}){const d=shade(c,-.28);let s=`<path d="M36 8H62V60Q62 65 67 67L82 73Q91 77 87 86Q84 92 74 90L44 83Q35 81 36 70Z" fill="${c}" stroke="${d}" stroke-width="1"/>`;
+  s+=`<rect x="36" y="8" width="26" height="${o.thick?18:11}" fill="${d}"/><path d="M77 74Q91 78 86 87Q83 92 74 90Z" fill="${d}"/><path d="M36 70Q35 81 44 83L47 72Z" fill="${d}"/>`;
+  if(o.thick)for(let x=40;x<61;x+=4)s+=`<line x1="${x}" y1="10" x2="${x}" y2="24" stroke="${shade(d,-.25)}" stroke-width="1.2"/>`;return svg(s)},
+ shoe(c,o={}){const d=shade(c,-.35);let s=`<path d="M9 68Q9 46 23 44L40 39Q46 52 60 52L72 54Q90 58 91 70V74H9Z" fill="${c}" stroke="${d}" stroke-width="1.2"/>`;
+  s+=`<rect x="7" y="72" width="86" height="${o.thick?11:6}" rx="3" fill="${o.thick?'#d9d4c7':d}"/>`;
+  for(let i=0;i<4;i++)s+=`<line x1="${42+i*5}" y1="${44+i*2}" x2="${47+i*5}" y2="${42+i*2}" stroke="${d}" stroke-width="1.6"/>`;
+  if(o.mesh)for(let y=58;y<70;y+=4)for(let x=16;x<84;x+=5)s+=`<circle cx="${x+(y%8?2:0)}" cy="${y}" r="1.1" fill="${d}"/>`;
+  else s+=`<path d="M20 58H80" stroke="${d}" stroke-width="1.2"/>`;return svg(s)}};
+const photo=id=>{try{const v=localStorage.getItem('lc-ph-'+id);return v&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v)?v:null}catch(e){return null}};
+const pic=it=>{const p=photo(it.id);return`<div class="pic">${p?`<img src="${p}" alt="">`:DRAW[it.d[0]](it.d[1],it.d[2])}</div>`};
+
+/* ---- Weather ---- */
+const WX=c=>c==null?'':c===0?'Clear':c<=2?'Partly cloudy':c===3?'Overcast':c<=48?'Foggy':c<=57?'Drizzle':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':c<=86?'Snow showers':'Thunderstorms';
+const icon=(c,day)=>{const sun=`<circle cx="15" cy="13" r="6" fill="#f5b400"/>`,moon=`<path d="M18 6a7 7 0 1 0 6 10a6 6 0 0 1-6-10z" fill="#8aa1c1"/>`,
+ cl=(x,f)=>`<path d="M${x} 24a5 5 0 0 1 1-10a7 7 0 0 1 13 1a4.5 4.5 0 0 1 1 9z" fill="${f}"/>`,drops=`<path d="M11 27l-2 4M17 27l-2 4M23 27l-2 4" stroke="#2f7fd1" stroke-width="2" stroke-linecap="round"/>`;
+ let s=c<=1?(day?sun:moon):c<=2?(day?sun:moon)+cl(6,'#b8c4cf'):cl(4,c<=3?'#a3afba':'#8794a1');
+ if(c>=51&&c<=67||c>=80&&c<=82||c>=95)s+=drops;if(c>=71&&c<=77||c>=85&&c<=86)s+=`<circle cx="11" cy="29" r="1.6" fill="#9fb3c8"/><circle cx="19" cy="30" r="1.6" fill="#9fb3c8"/>`;
+ return`<svg viewBox="0 0 32 34" aria-hidden="true">${s}</svg>`};
+const hlabel=h=>h===0?'12am':h<12?h+'am':h===12?'12pm':(h-12)+'pm';
+const fmtDate=s=>new Date(s+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+
+let st={day:null,win:LS.get('lc-win','day'),loc:LS.get('lc-loc',HOME),offs:LS.get('lc-offs',{}),data:null,at:null};
+PEOPLE.forEach(p=>{if(st.offs[p.id]==null)st.offs[p.id]=p.off});
+
+async function load(){
+ $('#err').innerHTML='';
+ const {lat,lon}=st.loc;
+ const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,uv_index,sunshine_duration,is_day&timezone=auto&forecast_days=3&wind_speed_unit=mph`;
+ try{const r=await fetch(url);if(!r.ok)throw new Error(r.status);st.data=await r.json();st.at=Date.now();LS.set('lc-wx',{at:st.at,loc:st.loc,data:st.data})}
+ catch(e){const c=LS.get('lc-wx',null);
+  if(c&&c.data){st.data=c.data;st.at=c.at;$('#err').innerHTML=`<div class="msg">Couldn't reach the forecast — showing the one saved at ${new Date(c.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}. <button class="btn" id="retry">Try again</button></div>`}
+  else{$('#err').innerHTML=`<div class="msg">Couldn't reach the forecast. Check your connection. <button class="btn" id="retry">Try again</button></div>`;$('#head').textContent='The stars are silent — no forecast yet';return}
+  $('#retry').onclick=load}
+ render()}
+
+function summarize(d,idx){
+ const h=d.hourly,pick=k=>idx.map(i=>h[k][i]??0),hr=i=>+h.time[i].slice(11,13);
+ const feels=pick('apparent_temperature'),t=pick('temperature_2m'),pp=pick('precipitation_probability'),mm=pick('precipitation');
+ let mi=0;feels.forEach((v,i)=>{if(v<feels[mi])mi=i});
+ const gust=Math.max(...pick('wind_gusts_10m')),wind=Math.max(...pick('wind_speed_10m'));
+ const sun=pick('sunshine_duration').reduce((a,b)=>a+b,0)/3600,uv=Math.max(...pick('uv_index'));
+ const rainP=Math.max(...pp),rainMM=mm.reduce((a,b)=>a+b,0);
+ const wetH=idx.filter((_,k)=>pp[k]>=50||mm[k]>=.3).map(hr);
+ const wet=rainP>=55||rainMM>=1;
+ return{feels:feels[mi],feelsAt:hr(idx[mi]),tMin:Math.min(...t),tMax:Math.max(...t),gust,wind,rainP,rainMM,wetH,wet,showery:!wet&&rainP>=30,
+  sun,uv,bonus:(sun/idx.length>.5&&wind<12)?1:0,code:Math.max(...pick('weather_code'))}}
+
+function closest(list,t){return list.slice().sort((a,b)=>Math.abs(a.warm-t)-Math.abs(b.warm-t)||b.warm-a.warm)[0]}
+function dress(p,s){
+ const eff=Math.round(s.feels+s.bonus+(+st.offs[p.id]||0)),mine=ITEMS.filter(i=>i.who===p.id),of=sl=>mine.filter(i=>i.slot===sl);
+ const windy=s.gust>=28;
+ let slots=eff>=17?[]:eff>=13?['mid']:eff>=9?['mid','fleece']:eff>=-3?['mid','coat']:['mid','fleece','coat'];
+ if(eff>=13&&eff<17&&(s.wet||windy)&&of('fleece').some(i=>i.wp))slots=['fleece'];
+ const sc=i=>(s.wet&&i.wp?5:0)+((s.wet||windy)&&i.hood?2:0)+(i.hood?.5:0);
+ const layers=[{item:of('base')[0],why:'Base layer'}];
+ slots.forEach((sl,k)=>{const c=of(sl);if(!c.length)return;const best=c.slice().sort((a,b)=>sc(b)-sc(a))[0],outer=k===slots.length-1;
+  const why=outer?[slots.length>1||sl!=='mid'?'Outer layer':'Enough on its own',s.wet&&best.wp?'waterproof':'',(s.wet||windy)&&best.hood?'hood up if needed':''].filter(Boolean).join(' · '):sl==='mid'?'Warmth underneath':'Extra layer for the cold';
+  layers.push({item:best,alt:c.filter(i=>i!==best),why})});
+ const extras=[],notes=[];
+ if(eff<p.headAt||(windy&&eff<12)){const t=(eff<(p.kid?6:2)||s.gust>=32)?2:1,h=closest(of('head'),t);
+  if(h)extras.push({item:h,why:windy&&eff>=p.headAt?`Gusts to ${Math.round(s.gust)} mph`:h.neck?'Covers ears and neck':'Keeps ears warm'})}
+ if(!extras.some(e=>e.item.neck)&&(eff<7||(s.gust>=22&&eff<12))){const n=of('neck')[0];if(n)extras.push({item:n,why:windy?'Wind on the neck':'Cold air'})}
+ if(eff<p.handsAt){const g=closest(of('hands'),eff<5?2:1);if(g)extras.push({item:g,why:eff<5?'Properly cold hands today':'Chilly fingers'});else if(eff<3)notes.push('Accio gloves! Cold enough for them — none in the wardrobe yet.')}
+ let t=eff<3?3:eff<12?2:1;if(s.wet&&t<2)t=2;const sk=closest(of('socks'),t);
+ if(sk)extras.push({item:sk,why:t===3?'Feet go cold first':t===2&&s.wet&&eff>=12?'Wool stays warm if wet':t===2?'Warm feet':'Mild day'});
+ const sh=of('shoes');if(sh.length){const closed=s.wet||eff<12,pk=sh.find(i=>!!i.closed===closed)||sh[0];extras.push({item:pk,why:closed?(s.wet?'No openings — puddles':'No openings — warmer'):'Light and breezy'})}
+ const outer=layers[layers.length-1].item;
+ if((s.wet||s.showery)&&!outer.wp)notes.push(s.gust>=30?(outer.hood?'Rain and strong gusts — an umbrella will struggle; hood up.':'Rain and strong gusts — a sturdy umbrella, and keep the hat on.'):s.wet?'No Impervius on this coat — take an umbrella.':'Showers possible — an umbrella in the bag, just in case.');
+ if(p.kid&&s.wet)notes.push('Pack spare socks for Ann — Dobby would approve.');
+ if(s.uv>=3)notes.push(`Lumos! UV ${Math.round(s.uv)} — sun cream on faces.`);
+ return{eff,layers,extras,notes}}
+
+const LINES={
+ warm:['Warm as a fire in the common room! Just the','Not a cloud of cold in sight… only the'],
+ deep:['Brr… frost on the castle walls. Four layers, no arguing — better be','A bitter chill, I sense, right down to the bones… four layers, and better be'],
+ wet:['Rain on the way, I sense… better be','Grey skies and wet boots ahead… better be'],
+ cold:['Hmm… a cold one, I am quite certain. Better be','A sharp wind and a chilly nose… better be'],
+ mild:['Not too cold, not too warm… better be','A gentle day, I sense… better be']};
+function verdict(p,o,s,seed){const top=o.layers[o.layers.length-1].item,n=o.layers.length,
+ k=n===1?'warm':n>=4?'deep':s.wet||s.showery?'wet':o.eff<6?'cold':'mild',l=LINES[k][seed%2];
+ const t=top.short.toUpperCase(),art=/^(A |AN |THE )/.test(t)?'':'THE ';return`${p.kid?'Small, but very brave… '+l[0].toLowerCase()+l.slice(1):l} <b>${art}${t}!</b>`}
+function render(){
+ const d=st.data;if(!d)return;
+ const nowLoc=new Date(Date.now()+d.utc_offset_seconds*1000).toISOString(),today=nowLoc.slice(0,10),nowH=+nowLoc.slice(11,13);
+ const dates=[...new Set(d.hourly.time.map(t=>t.slice(0,10)))];
+ const tomorrow=dates[dates.indexOf(today)+1]||dates[1];
+ const w=WINDOWS.find(x=>x.id===st.win)||WINDOWS[0];
+ const idxFor=date=>d.hourly.time.map((t,i)=>[t,i]).filter(([t])=>t.slice(0,10)===date&&+t.slice(11,13)>=w.from&&+t.slice(11,13)<=w.to&&(date!==today||+t.slice(11,13)>=nowH)).map(x=>x[1]);
+ if(!st.day)st.day=(nowH>=18||!idxFor(today).length)?'tomorrow':'today';
+ let date=st.day==='today'?today:tomorrow,idx=idxFor(date),late=false;
+ if(!idx.length&&st.day==='today'){late=true;date=tomorrow;idx=idxFor(tomorrow)}
+ $('#days').innerHTML=['today','tomorrow'].map(k=>`<button aria-pressed="${st.day===k}" data-day="${k}">${k==='today'?'Today':'Tomorrow'}</button>`).join('');
+ $('#wins').innerHTML=WINDOWS.map(x=>`<button aria-pressed="${x.id===w.id}" data-win="${x.id}">${x.label} <span style="opacity:.6">${hlabel(x.from)}–${hlabel(x.to+1)}</span></button>`).join('');
+ $('#place').textContent=st.loc.name;$('#locname').textContent=st.loc.name;
+ if(!idx.length){$('#head').textContent='No forecast hours for that window';return}
+ const s=summarize(d,idx);
+ document.body.dataset.sky=s.wet?'rain':(s.sun>=3&&s.feels>=8)?'sun':s.feels<9?'cold':'mild';
+ const tc=getComputedStyle(document.body).getPropertyValue('--sky1').trim();document.querySelector('meta[name=theme-color]').content=/^#/.test(tc)?tc:'#141d38';
+ $('#big').innerHTML=`<small>Feels like at coldest</small>${Math.round(s.feels)}°`;
+ const windTxt=s.gust<20?'light wind':s.gust<30?`breezy, gusts ${Math.round(s.gust)} mph`:`windy, gusts ${Math.round(s.gust)} mph`;
+ const rainTxt=s.wet?`rain likely ${s.wetH.length?hlabel(s.wetH[0])+(s.wetH.length>1?'–'+hlabel(s.wetH[s.wetH.length-1]+1):''):''}`.trim():s.showery?`chance of showers (${s.rainP}%)`:'staying dry';
+ $('#head').textContent=`${late?'Tomorrow — ':''}${WX(s.code)}, ${Math.round(s.tMin)}–${Math.round(s.tMax)}°`;
+ $('#sum').textContent=`${fmtDate(date)}. Coldest around ${hlabel(s.feelsAt)}; ${windTxt}; ${rainTxt}${s.sun>=1?`; about ${Math.round(s.sun)} h of sun`:''}.`;
+ $('#hours').innerHTML=idx.map(i=>{const h=d.hourly,pp=h.precipitation_probability[i]??0;return`<div class="hr"><span>${hlabel(+h.time[i].slice(11,13))}</span>${icon(h.weather_code[i],h.is_day[i])}<b>${Math.round(h.temperature_2m[i])}°</b><span>feels ${Math.round(h.apparent_temperature[i])}°</span><div class="bar" title="Chance of rain"><i style="width:${pp}%"></i></div><span>${pp}% · ${Math.round(h.wind_gusts_10m[i])}mph</span></div>`}).join('');
+ $('#pegs').innerHTML=PEOPLE.map(p=>{const o=dress(p,s),n=o.layers.length;
+  return`<section class="peg"><header><h2>${p.name}</h2><span class="cnt"><b>${n}</b> layer${n>1?'s':''}</span></header>
+  <p class="hat">${verdict(p,o,s,(date.charCodeAt(9)+p.name.length))}</p>
+  <p class="eff">Dressed for a feels-like of ${o.eff}° ${st.offs[p.id]<0?'(feels the cold more)':st.offs[p.id]>0?'(runs warm)':''}</p>
+  <div class="lbl">Put on in this order</div><div class="tiles">${o.layers.map((e,k)=>tile(e,k+1)).join('')}</div>
+  ${o.extras.length?`<div class="lbl">And also</div><div class="tiles">${o.extras.map(e=>tile(e)).join('')}</div>`:''}
+  ${o.notes.length?`<ul class="notes">${o.notes.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</section>`}).join('');
+ $('#upd').textContent=st.at?`Updated ${new Date(st.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}.`:'';
+ renderWardrobe();renderOffs()}
+
+const tile=(e,n)=>`<figure class="tile">${pic(e.item)}${n?`<b class="n">${n}</b>`:''}<figcaption><div class="nm">${e.item.short}</div><div class="why">${e.why}</div>${e.alt&&e.alt.length?`<div class="alt">or ${e.alt.map(a=>a.short).join(' / ')}</div>`:''}</figcaption></figure>`;
+
+function renderWardrobe(){
+ $('#wr').innerHTML=PEOPLE.map(p=>`<div class="lbl" style="font-size:16px;color:var(--ink)">${p.name}</div><div class="wr">${ITEMS.filter(i=>i.who===p.id).map(i=>`<figure class="tile">${pic(i)}<figcaption class="nm">${i.name}</figcaption><div class="row"><button data-ph="${i.id}">${photo(i.id)?'Change photo':'Add photo'}</button>${photo(i.id)?`<button data-rm="${i.id}">Remove</button>`:''}</div></figure>`).join('')}</div>`).join('')}
+function renderOffs(){
+ $('#offs').innerHTML=PEOPLE.map(p=>`<div class="line"><span>${p.name}</span><div class="seg" role="group" aria-label="${p.name} warmth">${[[-3,'Feels cold a lot'],[-2,'A bit'],[0,'Normal'],[2,'Runs warm']].map(([v,l])=>`<button aria-pressed="${+st.offs[p.id]===v}" data-off="${p.id}:${v}">${l}</button>`).join('')}</div></div>`).join('')}
+
+let target=null;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.day){st.day=b.dataset.day;render()}
+ else if(b.dataset.win){st.win=b.dataset.win;LS.set('lc-win',st.win);render()}
+ else if(b.dataset.ph){target=b.dataset.ph;$('#file').value='';$('#file').click()}
+ else if(b.dataset.rm){try{localStorage.removeItem('lc-ph-'+b.dataset.rm)}catch(x){}render()}
+ else if(b.dataset.off){const[id,v]=b.dataset.off.split(':');st.offs[id]=+v;LS.set('lc-offs',st.offs);render()}});
+$('#file').addEventListener('change',async()=>{const f=$('#file').files[0];if(!f||!target)return;
+ try{const img=await createImageBitmap(f,{imageOrientation:'from-image'}),m=360,k=Math.min(1,m/Math.max(img.width,img.height)),cv=document.createElement('canvas');
+  const side=Math.min(img.width,img.height);cv.width=cv.height=Math.round(Math.min(m,side));
+  cv.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,cv.width,cv.height);
+  const url=cv.toDataURL('image/jpeg',.8);localStorage.setItem('lc-ph-'+target,url)}
+ catch(x){alertBox('Couldn’t save that photo — storage may be full.')}render()});
+const alertBox=t=>{$('#err').innerHTML=`<div class="msg">${t}</div>`};
+$('#geo').onclick=()=>{if(!navigator.geolocation)return alertBox('Location isn’t available in this browser.');
+ navigator.geolocation.getCurrentPosition(p=>{st.loc={name:'Where I am',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)};LS.set('lc-loc',st.loc);load()},()=>alertBox('Location permission was declined — still using the saved place.'))};
+$('#home').onclick=()=>{st.loc=HOME;LS.set('lc-loc',HOME);load()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!st.at||Date.now()-st.at>30*60e3)){st.day=null;load()}});
+load();
+}
+</script>
+</body>
+</html>
