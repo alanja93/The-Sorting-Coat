@@ -16,7 +16,7 @@
 <style>
 /* VOICE: a calm family helper, read in ten seconds at the front door.
    IDEA: a sorting ceremony at the front door — each person gets a verdict and their layers, in order.
-   PICTURE: each person's outfit drawn as garment tiles in their real colours (or your own photos).
+   PICTURE: each person's outfit drawn as garment tiles in their real colours.
    COLOUR and TYPE: starry night sky tinted by the weather, candle gold, parchment cards; Cinzel + IM Fell + Figtree.
    LAYOUT: sky + big feels-like and hourly strip, then three peg columns, then wardrobe and settings. */
 :root{color-scheme:light dark;
@@ -108,7 +108,7 @@ summary{cursor:pointer;font:800 18px Cinzel,serif;min-height:52px;display:flex;a
 
   <details id="wardrobe">
     <summary>The Wardrobe of Requirement</summary>
-    <p class="hint">Every item, drawn in its colour. Snap a photo of the real thing so it's obvious which one to grab — photos stay on this phone.</p>
+    <p class="hint">Everything in the wardrobe, drawn in its colours.</p>
     <div id="wr"></div>
   </details>
 
@@ -120,7 +120,6 @@ summary{cursor:pointer;font:800 18px Cinzel,serif;min-height:52px;display:flex;a
       <div id="offs" class="set"></div>
     </div>
   </details>
-  <input type="file" id="file" accept="image/*" hidden>
 </div></main>
 <p class="foot"><b>Mischief managed.</b>Forecast from <a href="https://open-meteo.com/">Open-Meteo</a> (Met Office and others). Layers are picked for the coldest hour in the window you choose. <span id="upd"></span></p>
 
@@ -145,6 +144,7 @@ const ITEMS=[
  {id:'a-fleece',who:'dadda',slot:'fleece',warm:2,wp:1,hood:1,short:'Grey fleece',name:'Uniqlo waterproof fleece hoodie, grey',d:['top','#8b9198',{hood:1,zip:1}]},
  {id:'a-parka',who:'dadda',slot:'coat',warm:4,wp:1,hood:1,short:'Down parka',name:'Uniqlo waterproof down parka',d:['top','#343b42',{hood:1,zip:1,puffy:1,long:1}]},
  {id:'a-hat',who:'dadda',slot:'head',warm:1,short:'Grey hat',name:'Head cover, grey (Primark)',d:['hat','#8b9198',{rib:1}]},
+ {id:'a-glove-c',who:'dadda',slot:'hands',warm:1,short:'Cotton gloves',name:'Cotton gloves',d:['glove','#9aa1a8']},
  {id:'a-sock-c',who:'dadda',slot:'socks',warm:1,short:'Cotton socks',name:'Cotton socks',d:['sock','#eceff2']},
  {id:'a-sock-w',who:'dadda',slot:'socks',warm:2,short:'Thin wool socks',name:'Thin wool socks',d:['sock','#8f8372']},
  {id:'a-sock-t',who:'dadda',slot:'socks',warm:3,short:'Thermal socks',name:'Very thick thermal socks (Uniqlo)',d:['sock','#3f454d',{thick:1}]},
@@ -157,6 +157,8 @@ const ITEMS=[
  {id:'j-hat-b',who:'mamma',slot:'head',warm:1,short:'Blue hat',name:'Head cover, blue',d:['hat','#3c6fb3']},
  {id:'j-hat-w',who:'mamma',slot:'head',warm:2,short:'Thick wool hat',name:'Head cover, thick wool',d:['hat','#b8a587',{rib:1,pom:1}]},
  {id:'j-scarf',who:'mamma',slot:'neck',warm:2,short:'Blue scarf',name:'Scarf, blue',d:['scarf','#3c6fb3']},
+ {id:'j-glove-c',who:'mamma',slot:'hands',warm:1,short:'Cotton gloves',name:'Cotton gloves',d:['glove','#d9c7bd']},
+ {id:'j-glove-f',who:'mamma',slot:'hands',warm:2,short:'Fleece gloves',name:'Fleece gloves',d:['glove','#3c6fb3']},
  {id:'j-sock-c',who:'mamma',slot:'socks',warm:1,short:'Cotton socks',name:'Cotton socks',d:['sock','#f1e9e6']},
  {id:'j-sock-w',who:'mamma',slot:'socks',warm:2,short:'Thin wool socks',name:'Thin wool socks',d:['sock','#a08c86']},
  {id:'j-sock-t',who:'mamma',slot:'socks',warm:3,short:'Thermal socks',name:'Very thick thermal socks (Uniqlo)',d:['sock','#4b4247',{thick:1}]},
@@ -218,8 +220,7 @@ const DRAW={
   for(let i=0;i<4;i++)s+=`<line x1="${42+i*5}" y1="${44+i*2}" x2="${47+i*5}" y2="${42+i*2}" stroke="${d}" stroke-width="1.6"/>`;
   if(o.mesh)for(let y=58;y<70;y+=4)for(let x=16;x<84;x+=5)s+=`<circle cx="${x+(y%8?2:0)}" cy="${y}" r="1.1" fill="${d}"/>`;
   else s+=`<path d="M20 58H80" stroke="${d}" stroke-width="1.2"/>`;return svg(s)}};
-const photo=id=>{try{const v=localStorage.getItem('lc-ph-'+id);return v&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v)?v:null}catch(e){return null}};
-const pic=it=>{const p=photo(it.id);return`<div class="pic">${p?`<img src="${p}" alt="">`:DRAW[it.d[0]](it.d[1],it.d[2])}</div>`};
+const pic=it=>`<div class="pic">${DRAW[it.d[0]](it.d[1],it.d[2])}</div>`;
 
 /* ---- Weather ---- */
 const WX=c=>c==null?'':c===0?'Clear':c<=2?'Partly cloudy':c===3?'Overcast':c<=48?'Foggy':c<=57?'Drizzle':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':c<=86?'Snow showers':'Thunderstorms';
@@ -272,7 +273,7 @@ function dress(p,s){
  if(eff<p.headAt||(windy&&eff<12)){const t=(eff<(p.kid?6:2)||s.gust>=32)?2:1,h=closest(of('head'),t);
   if(h)extras.push({item:h,why:windy&&eff>=p.headAt?`Gusts to ${Math.round(s.gust)} mph`:h.neck?'Covers ears and neck':'Keeps ears warm'})}
  if(!extras.some(e=>e.item.neck)&&(eff<7||(s.gust>=22&&eff<12))){const n=of('neck')[0];if(n)extras.push({item:n,why:windy?'Wind on the neck':'Cold air'})}
- if(eff<p.handsAt){const g=closest(of('hands'),eff<5?2:1);if(g)extras.push({item:g,why:eff<5?'Properly cold hands today':'Chilly fingers'});else if(eff<3)notes.push('Accio gloves! Cold enough for them — none in the wardrobe yet.')}
+ if(eff<p.handsAt){const g=closest(of('hands'),eff<5?2:1);if(g)extras.push({item:g,why:eff<5?'Properly cold hands today':'Chilly fingers'});}
  let t=eff<3?3:eff<12?2:1;if(s.wet&&t<2)t=2;const sk=closest(of('socks'),t);
  if(sk)extras.push({item:sk,why:t===3?'Feet go cold first':t===2&&s.wet&&eff>=12?'Wool stays warm if wet':t===2?'Warm feet':'Mild day'});
  const sh=of('shoes');if(sh.length){const closed=s.wet||eff<12,pk=sh.find(i=>!!i.closed===closed)||sh[0];extras.push({item:pk,why:closed?(s.wet?'No openings — puddles':'No openings — warmer'):'Light and breezy'})}
@@ -327,23 +328,15 @@ function render(){
 const tile=(e,n)=>`<figure class="tile">${pic(e.item)}${n?`<b class="n">${n}</b>`:''}<figcaption><div class="nm">${e.item.short}</div><div class="why">${e.why}</div>${e.alt&&e.alt.length?`<div class="alt">or ${e.alt.map(a=>a.short).join(' / ')}</div>`:''}</figcaption></figure>`;
 
 function renderWardrobe(){
- $('#wr').innerHTML=PEOPLE.map(p=>`<div class="lbl" style="font-size:16px;color:var(--ink)">${p.name}</div><div class="wr">${ITEMS.filter(i=>i.who===p.id).map(i=>`<figure class="tile">${pic(i)}<figcaption class="nm">${i.name}</figcaption><div class="row"><button data-ph="${i.id}">${photo(i.id)?'Change photo':'Add photo'}</button>${photo(i.id)?`<button data-rm="${i.id}">Remove</button>`:''}</div></figure>`).join('')}</div>`).join('')}
+ $('#wr').innerHTML=PEOPLE.map(p=>`<div class="lbl" style="font-size:16px;color:var(--ink)">${p.name}</div><div class="wr">${ITEMS.filter(i=>i.who===p.id).map(i=>`<figure class="tile">${pic(i)}<figcaption class="nm">${i.name}</figcaption></figure>`).join('')}</div>`).join('')}
 function renderOffs(){
  $('#offs').innerHTML=PEOPLE.map(p=>`<div class="line"><span>${p.name}</span><div class="seg" role="group" aria-label="${p.name} warmth">${[[-3,'Feels cold a lot'],[-2,'A bit'],[0,'Normal'],[2,'Runs warm']].map(([v,l])=>`<button aria-pressed="${+st.offs[p.id]===v}" data-off="${p.id}:${v}">${l}</button>`).join('')}</div></div>`).join('')}
 
-let target=null;
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.day){st.day=b.dataset.day;render()}
  else if(b.dataset.win){st.win=b.dataset.win;LS.set('lc-win',st.win);render()}
- else if(b.dataset.ph){target=b.dataset.ph;$('#file').value='';$('#file').click()}
- else if(b.dataset.rm){try{localStorage.removeItem('lc-ph-'+b.dataset.rm)}catch(x){}render()}
+
  else if(b.dataset.off){const[id,v]=b.dataset.off.split(':');st.offs[id]=+v;LS.set('lc-offs',st.offs);render()}});
-$('#file').addEventListener('change',async()=>{const f=$('#file').files[0];if(!f||!target)return;
- try{const img=await createImageBitmap(f,{imageOrientation:'from-image'}),m=360,k=Math.min(1,m/Math.max(img.width,img.height)),cv=document.createElement('canvas');
-  const side=Math.min(img.width,img.height);cv.width=cv.height=Math.round(Math.min(m,side));
-  cv.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,cv.width,cv.height);
-  const url=cv.toDataURL('image/jpeg',.8);localStorage.setItem('lc-ph-'+target,url)}
- catch(x){alertBox('Couldn’t save that photo — storage may be full.')}render()});
 const alertBox=t=>{$('#err').innerHTML=`<div class="msg">${t}</div>`};
 $('#geo').onclick=()=>{if(!navigator.geolocation)return alertBox('Location isn’t available in this browser.');
  navigator.geolocation.getCurrentPosition(p=>{st.loc={name:'Where I am',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)};LS.set('lc-loc',st.loc);load()},()=>alertBox('Location permission was declined — still using the saved place.'))};
